@@ -1,0 +1,7 @@
+name = "comp-cat-theory"
+version = "0.1.0"
+defaultTargets = ["CompCatTheory"]
+
+[[lean_lib]]
+name = "CompCatTheory"
+moreLeanArgs = ["-DwarningAsError=true"]
