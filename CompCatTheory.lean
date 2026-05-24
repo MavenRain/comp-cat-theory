@@ -19,6 +19,8 @@ import CompCatTheory.Collapse.Adjunction
 import CompCatTheory.Collapse.Exponential
 import CompCatTheory.Collapse.End
 import CompCatTheory.Collapse.Coend
+import CompCatTheory.Collapse.Monoidal
+import CompCatTheory.Collapse.SymmetricMonoidal
 
 -- Taxonomy (vocabulary wrapping core collapses):
 import CompCatTheory.Collapse.FreeAlgebra
