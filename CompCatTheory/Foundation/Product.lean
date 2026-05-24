@@ -42,4 +42,24 @@ def Functor.snd (C : Type u₁) (D : Type u₂)
   map_id := fun _ => rfl
   map_comp := fun _ _ => rfl
 
+-- ==========================================================
+-- Componentwise unfolding of product composition
+-- ==========================================================
+
+/-- The first component of a product-category composition is the first
+    component of each factor composed in C. -/
+@[simp] theorem prod_comp_fst {C : Type u₁} {D : Type u₂}
+    [Category.{u₁, v₁} C] [Category.{u₂, v₂} D]
+    {X Y Z : C × D}
+    (f : @Hom (C × D) _ X Y) (g : @Hom (C × D) _ Y Z) :
+    (f ≫ g).1 = f.1 ≫ g.1 := rfl
+
+/-- The second component of a product-category composition is the second
+    component of each factor composed in D. -/
+@[simp] theorem prod_comp_snd {C : Type u₁} {D : Type u₂}
+    [Category.{u₁, v₁} C] [Category.{u₂, v₂} D]
+    {X Y Z : C × D}
+    (f : @Hom (C × D) _ X Y) (g : @Hom (C × D) _ Y Z) :
+    (f ≫ g).2 = f.2 ≫ g.2 := rfl
+
 end CompCatTheory
