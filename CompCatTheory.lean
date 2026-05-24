@@ -21,6 +21,7 @@ import CompCatTheory.Collapse.End
 import CompCatTheory.Collapse.Coend
 import CompCatTheory.Collapse.Monoidal
 import CompCatTheory.Collapse.SymmetricMonoidal
+import CompCatTheory.Collapse.Optic
 
 -- Taxonomy (vocabulary wrapping core collapses):
 import CompCatTheory.Collapse.FreeAlgebra
