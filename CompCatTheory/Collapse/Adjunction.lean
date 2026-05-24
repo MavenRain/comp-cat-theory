@@ -67,23 +67,32 @@ def adjToLan (adj : Adjunction F G) :
     app := fun Y => α.app (G.obj Y) ≫ H.map (adj.counit.app Y)
     naturality := fun {Y Y'} g => by
       dsimp [idFunctor, Functor.comp]
-      -- Uses: naturality of α, naturality of ε, functoriality of H
       have natα : G.map g ≫ α.app (G.obj Y') =
           α.app (G.obj Y) ≫ H.map (F.map (G.map g)) := by
         have := α.naturality (G.map g); dsimp [idFunctor, Functor.comp] at this; exact this
       have natε : F.map (G.map g) ≫ adj.counit.app Y' = adj.counit.app Y ≫ g := by
         have := adj.counit.naturality g; dsimp [idFunctor, Functor.comp] at this; exact this
-      -- Diagram chase: use natα then natε under H.map
-      rw [← assoc (G.map g), natα, assoc, assoc, ← H.map_comp, natε, H.map_comp, ← assoc]
+      -- Diagram chase via explicit Eq.trans + congrArg (Lean 4.30 stricter rw)
+      exact (assoc (G.map g) _ _).symm.trans <|
+        (congrArg (· ≫ H.map (adj.counit.app Y')) natα).trans <|
+          (assoc _ _ _).trans <|
+            (congrArg (α.app (G.obj Y) ≫ ·) (H.map_comp _ _).symm).trans <|
+              (congrArg (fun e => α.app (G.obj Y) ≫ H.map e) natε).trans <|
+                (congrArg (α.app (G.obj Y) ≫ ·) (H.map_comp _ _)).trans
+                  (assoc _ _ _).symm
   }
   fac := fun {H} α X => by
     dsimp [whiskerRight]
-    -- Goal: η_X ≫ (α.app (GFX) ≫ H.map (ε_{FX})) = α.app X
     have natα : adj.unit.app X ≫ α.app (G.obj (F.obj X))
         = α.app X ≫ H.map (F.map (adj.unit.app X)) := by
       have := α.naturality (adj.unit.app X); dsimp [idFunctor, Functor.comp] at this; exact this
-    rw [← assoc, natα, assoc, ← H.map_comp, adj.triangle_left, H.map_id]
-    exact comp_id _
+    -- Goal: unit X ≫ α.app (G (F X)) ≫ H.map (counit (F X)) = α.app X
+    exact (assoc _ _ _).symm.trans <|
+      (congrArg (· ≫ H.map (adj.counit.app (F.obj X))) natα).trans <|
+        (assoc _ _ _).trans <|
+          (congrArg (α.app X ≫ ·) (H.map_comp _ _).symm).trans <|
+            (congrArg (fun e => α.app X ≫ H.map e) (adj.triangle_left X)).trans <|
+              (congrArg (α.app X ≫ ·) (H.map_id _)).trans (comp_id _)
   uniq := fun {H} α β hβ Y => by
     have hβ' : ∀ X, adj.unit.app X ≫ β.app (F.obj X) = α.app X := by
       intro X; have := hβ X; dsimp [whiskerRight] at this; exact this
@@ -91,16 +100,28 @@ def adjToLan (adj : Adjunction F G) :
     have natβ : G.map (adj.counit.app Y) ≫ β.app Y
         = β.app (F.obj (G.obj Y)) ≫ H.map (adj.counit.app Y) := by
       have := β.naturality (adj.counit.app Y); dsimp [idFunctor, Functor.comp] at this; exact this
-    calc β.app Y
-        = 𝟙 _ ≫ β.app Y := (id_comp _).symm
-      _ = (adj.unit.app (G.obj Y) ≫ G.map (adj.counit.app Y)) ≫ β.app Y :=
-          by rw [adj.triangle_right]
-      _ = adj.unit.app (G.obj Y) ≫ (G.map (adj.counit.app Y) ≫ β.app Y) := by rw [assoc]
-      _ = adj.unit.app (G.obj Y) ≫
-            (β.app (F.obj (G.obj Y)) ≫ H.map (adj.counit.app Y)) := by rw [natβ]
-      _ = (adj.unit.app (G.obj Y) ≫ β.app (F.obj (G.obj Y))) ≫
-            H.map (adj.counit.app Y) := by rw [← assoc]
-      _ = α.app (G.obj Y) ≫ H.map (adj.counit.app Y) := by rw [hβ']
+    -- Diagram chase via single-line calc steps (Lean 4.30 stricter Trans inference)
+    have step1 : β.app Y = 𝟙 _ ≫ β.app Y := (id_comp _).symm
+    have step2 : 𝟙 (G.obj Y) ≫ β.app Y
+        = (adj.unit.app (G.obj Y) ≫ G.map (adj.counit.app Y)) ≫ β.app Y :=
+      congrArg (· ≫ β.app Y) (adj.triangle_right Y).symm
+    have step3 : (adj.unit.app (G.obj Y) ≫ G.map (adj.counit.app Y)) ≫ β.app Y
+        = adj.unit.app (G.obj Y) ≫ (G.map (adj.counit.app Y) ≫ β.app Y) := by
+      rw [assoc]
+    have step4 : adj.unit.app (G.obj Y) ≫ (G.map (adj.counit.app Y) ≫ β.app Y)
+        = adj.unit.app (G.obj Y)
+            ≫ (β.app (F.obj (G.obj Y)) ≫ H.map (adj.counit.app Y)) :=
+      congrArg (adj.unit.app (G.obj Y) ≫ ·) natβ
+    have step5 : adj.unit.app (G.obj Y)
+            ≫ (β.app (F.obj (G.obj Y)) ≫ H.map (adj.counit.app Y))
+        = (adj.unit.app (G.obj Y) ≫ β.app (F.obj (G.obj Y)))
+            ≫ H.map (adj.counit.app Y) := by
+      rw [← assoc]
+    have step6 : (adj.unit.app (G.obj Y) ≫ β.app (F.obj (G.obj Y)))
+            ≫ H.map (adj.counit.app Y)
+        = α.app (G.obj Y) ≫ H.map (adj.counit.app Y) :=
+      congrArg (· ≫ H.map (adj.counit.app Y)) (hβ' (G.obj Y))
+    exact step1.trans (step2.trans (step3.trans (step4.trans (step5.trans step6))))
 
 /-! ### F (left adjoint) = Ran_G(Id_D)
 
@@ -120,7 +141,16 @@ def adjToRan (adj : Adjunction F G) :
       have natα : H.map (G.map (F.map f)) ≫ α.app (F.obj X')
           = α.app (F.obj X) ≫ F.map f := by
         have := α.naturality (F.map f); dsimp [idFunctor, Functor.comp] at this; exact this
-      rw [← assoc, ← H.map_comp, natη, H.map_comp, assoc, natα, ← assoc]
+      -- Goal: f ≫ H.map (unit X') ≫ α.app (F X') = (H.map (unit X) ≫ α.app (F X)) ≫ F.map f
+      -- (after dsimp, LHS has f applied via H ⋙ G structure on idFunctor C)
+      -- Build the equality via congrArg / Eq.trans (Lean 4.30 stricter rw)
+      exact (assoc _ _ _).symm.trans <|
+        (congrArg (· ≫ α.app (F.obj X')) (H.map_comp _ _).symm).trans <|
+          (congrArg (fun e => H.map e ≫ α.app (F.obj X')) natη).trans <|
+            (congrArg (· ≫ α.app (F.obj X')) (H.map_comp _ _)).trans <|
+              (assoc _ _ _).trans <|
+                (congrArg (H.map (adj.unit.app X) ≫ ·) natα).trans
+                  (assoc _ _ _).symm
   }
   fac := fun {H} α Y => by
     dsimp [whiskerRight]
@@ -129,9 +159,14 @@ def adjToRan (adj : Adjunction F G) :
     have natα : H.map (G.map (adj.counit.app Y)) ≫ α.app Y
         = α.app (F.obj (G.obj Y)) ≫ adj.counit.app Y := by
       have := α.naturality (adj.counit.app Y); dsimp [idFunctor, Functor.comp] at this; exact this
-    rw [assoc, ← natα, ← assoc, ← H.map_comp, adj.triangle_right]
-    show H.map (𝟙 (G.obj Y)) ≫ α.app Y = α.app Y
-    rw [H.map_id]; exact id_comp _
+    -- Goal: (H.map (unit GY) ≫ α.app (F (G Y))) ≫ counit Y = α.app Y
+    exact (assoc _ _ _).trans <|
+      (congrArg (H.map (adj.unit.app (G.obj Y)) ≫ ·) natα.symm).trans <|
+        (assoc _ _ _).symm.trans <|
+          (congrArg (· ≫ α.app Y) (H.map_comp _ _).symm).trans <|
+            (congrArg (fun e => H.map e ≫ α.app Y) (adj.triangle_right Y)).trans <|
+              (congrArg (· ≫ α.app Y) (H.map_id _)).trans
+                (id_comp _)
   uniq := fun {H} α β hβ X => by
     have hβ' : ∀ Y, β.app (G.obj Y) ≫ adj.counit.app Y = α.app Y := by
       intro Y; have := hβ Y; dsimp [whiskerRight] at this; exact this
@@ -139,16 +174,27 @@ def adjToRan (adj : Adjunction F G) :
     have natβ : H.map (adj.unit.app X) ≫ β.app (G.obj (F.obj X))
         = β.app X ≫ F.map (adj.unit.app X) := by
       have := β.naturality (adj.unit.app X); dsimp [idFunctor, Functor.comp] at this; exact this
-    calc β.app X
-        = β.app X ≫ 𝟙 _ := (comp_id _).symm
-      _ = β.app X ≫ (F.map (adj.unit.app X) ≫ adj.counit.app (F.obj X)) :=
-          by rw [adj.triangle_left]
-      _ = (β.app X ≫ F.map (adj.unit.app X)) ≫ adj.counit.app (F.obj X) := by rw [← assoc]
-      _ = (H.map (adj.unit.app X) ≫ β.app (G.obj (F.obj X))) ≫
-            adj.counit.app (F.obj X) := by rw [← natβ]
-      _ = H.map (adj.unit.app X) ≫
-            (β.app (G.obj (F.obj X)) ≫ adj.counit.app (F.obj X)) := by rw [assoc]
-      _ = H.map (adj.unit.app X) ≫ α.app (F.obj X) := by rw [hβ']
+    have step1 : β.app X = β.app X ≫ 𝟙 _ := (comp_id _).symm
+    have step2 : β.app X ≫ 𝟙 _
+        = β.app X ≫ (F.map (adj.unit.app X) ≫ adj.counit.app (F.obj X)) :=
+      congrArg (β.app X ≫ ·) (adj.triangle_left X).symm
+    have step3 : β.app X ≫ (F.map (adj.unit.app X) ≫ adj.counit.app (F.obj X))
+        = (β.app X ≫ F.map (adj.unit.app X)) ≫ adj.counit.app (F.obj X) := by
+      rw [← assoc]
+    have step4 : (β.app X ≫ F.map (adj.unit.app X)) ≫ adj.counit.app (F.obj X)
+        = (H.map (adj.unit.app X) ≫ β.app (G.obj (F.obj X)))
+            ≫ adj.counit.app (F.obj X) :=
+      congrArg (· ≫ adj.counit.app (F.obj X)) natβ.symm
+    have step5 : (H.map (adj.unit.app X) ≫ β.app (G.obj (F.obj X)))
+            ≫ adj.counit.app (F.obj X)
+        = H.map (adj.unit.app X)
+            ≫ (β.app (G.obj (F.obj X)) ≫ adj.counit.app (F.obj X)) := by
+      rw [assoc]
+    have step6 : H.map (adj.unit.app X)
+            ≫ (β.app (G.obj (F.obj X)) ≫ adj.counit.app (F.obj X))
+        = H.map (adj.unit.app X) ≫ α.app (F.obj X) :=
+      congrArg (H.map (adj.unit.app X) ≫ ·) (hβ' (F.obj X))
+    exact step1.trans (step2.trans (step3.trans (step4.trans (step5.trans step6))))
 
 end AdjunctionIsKan
 
