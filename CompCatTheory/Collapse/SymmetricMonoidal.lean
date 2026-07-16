@@ -34,7 +34,7 @@ universe u v
 
 namespace CompCatTheory
 
-open Category Functor MonoidalCategory
+open Category _root_.CompCatTheory.Functor MonoidalCategory
 
 /-- A symmetric monoidal category: a monoidal category equipped with a
     braiding natural isomorphism satisfying symmetry and the hexagon

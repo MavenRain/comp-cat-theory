@@ -21,7 +21,7 @@ universe u₁ v₁ u₂ v₂
 
 namespace CompCatTheory
 
-open Category Functor NatTrans
+open Category _root_.CompCatTheory.Functor NatTrans
 
 -- ==========================================================
 -- Free/Forgetful Adjunctions (derived vocabulary)

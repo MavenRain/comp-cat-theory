@@ -27,7 +27,7 @@ universe u v
 
 namespace CompCatTheory
 
-open Category Functor NatTrans
+open Category _root_.CompCatTheory.Functor NatTrans
 
 -- ==========================================================
 -- Factorization Vocabulary (derived)

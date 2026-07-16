@@ -101,7 +101,7 @@ def vcomp {C : Type u₁} {D : Type u₂}
       _ = α.app X ≫ (β.app X ≫ H.map f) := by rw [β.naturality]
       _ = (α.app X ≫ β.app X) ≫ H.map f := by rw [← assoc]
 
-open Functor in
+open _root_.CompCatTheory.Functor in
 /-- Whiskering a natural transformation on the right by a functor.
     Given α : F ⟹ G and K : E ⥤ C, produce (F ∘ K) ⟹ (G ∘ K). -/
 def whiskerRight {C : Type u₁} {D : Type u₂} {E : Type u₃}
@@ -110,7 +110,7 @@ def whiskerRight {C : Type u₁} {D : Type u₂} {E : Type u₃}
   app := fun X => α.app (K.obj X)
   naturality := fun f => α.naturality (K.map f)
 
-open Functor in
+open _root_.CompCatTheory.Functor in
 /-- Whiskering a natural transformation on the left by a functor.
     Given α : F ⟹ G and H : D ⥤ E, produce (H ∘ F) ⟹ (H ∘ G). -/
 def whiskerLeft {C : Type u₁} {D : Type u₂} {E : Type u₃}

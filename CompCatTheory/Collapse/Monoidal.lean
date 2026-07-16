@@ -34,7 +34,7 @@ universe u v
 
 namespace CompCatTheory
 
-open Category Functor
+open Category _root_.CompCatTheory.Functor
 
 /-- A monoidal category: a category equipped with a tensor bifunctor,
     a unit object, and associator and unitor isomorphisms satisfying

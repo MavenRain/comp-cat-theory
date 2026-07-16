@@ -18,7 +18,7 @@ universe u₁ v₁ u₂ v₂
 
 namespace CompCatTheory
 
-open Category Functor NatTrans
+open Category _root_.CompCatTheory.Functor NatTrans
 
 -- ==========================================================
 -- Cocones and Colimits (derived vocabulary)
@@ -82,9 +82,9 @@ private def natTransToCocone {G : TermCat ⥤ C}
     have h : (terminalFunctor J ⋙ G).map f = 𝟙 (G.obj .star) := by
       show G.map ((terminalFunctor J).map f) = _; exact G.map_id _
     show F.map f ≫ α.app j' = α.app j
-    calc F.map f ≫ α.app j'
-        = α.app j ≫ (terminalFunctor J ⋙ G).map f := nat
-      _ = α.app j := by rw [h]; exact comp_id _
+    have e2 : α.app j ≫ (terminalFunctor J ⋙ G).map f = α.app j := by
+      rw [h]; exact comp_id _
+    exact nat.trans e2
 
 /-! ### Direction 1: Lan → Colimit -/
 
@@ -99,9 +99,9 @@ def lanToColimitCocone (L : LeftKanExtension (terminalFunctor J) F) :
       have h : (terminalFunctor J ⋙ L.functor).map f = 𝟙 (L.functor.obj .star) := by
         show L.functor.map ((terminalFunctor J).map f) = _; exact L.functor.map_id _
       show F.map f ≫ L.unit.app j' = L.unit.app j
-      calc F.map f ≫ L.unit.app j'
-          = L.unit.app j ≫ (terminalFunctor J ⋙ L.functor).map f := nat
-        _ = L.unit.app j := by rw [h]; exact comp_id _
+      have e2 : L.unit.app j ≫ (terminalFunctor J ⋙ L.functor).map f = L.unit.app j := by
+        rw [h]; exact comp_id _
+      exact nat.trans e2
   }
   isColimit := {
     desc := fun s =>
@@ -139,7 +139,8 @@ def colimitCoconeToLan (CL : ColimitCocone F) :
     naturality := fun {X Y} f => by
       cases X; cases Y
       dsimp only [fromTerminal]
-      rw [map_from_termcat_eq_id G f, id_comp, comp_id]
+      rw [map_from_termcat_eq_id G f]
+      exact (id_comp _).trans (comp_id _).symm
   }
   fac := fun {G} α j => by
     dsimp [whiskerRight, terminalFunctor]

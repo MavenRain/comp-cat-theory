@@ -23,7 +23,7 @@ universe u₁ v₁ u₂ v₂ u₃ v₃
 
 namespace CompCatTheory
 
-open Category Functor NatTrans
+open Category _root_.CompCatTheory.Functor NatTrans
 
 /-!
 ## Right Kan Extension

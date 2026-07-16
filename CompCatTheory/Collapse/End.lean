@@ -29,7 +29,7 @@ universe u v u₂ v₂
 
 namespace CompCatTheory
 
-open Category Functor NatTrans
+open Category _root_.CompCatTheory.Functor NatTrans
 
 -- ==========================================================
 -- The End Diagram

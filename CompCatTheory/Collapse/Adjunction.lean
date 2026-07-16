@@ -19,7 +19,7 @@ universe u₁ v₁ u₂ v₂
 
 namespace CompCatTheory
 
-open Category Functor NatTrans
+open Category _root_.CompCatTheory.Functor NatTrans
 
 -- ==========================================================
 -- Adjunctions (derived vocabulary)
@@ -106,8 +106,8 @@ def adjToLan (adj : Adjunction F G) :
         = (adj.unit.app (G.obj Y) ≫ G.map (adj.counit.app Y)) ≫ β.app Y :=
       congrArg (· ≫ β.app Y) (adj.triangle_right Y).symm
     have step3 : (adj.unit.app (G.obj Y) ≫ G.map (adj.counit.app Y)) ≫ β.app Y
-        = adj.unit.app (G.obj Y) ≫ (G.map (adj.counit.app Y) ≫ β.app Y) := by
-      rw [assoc]
+        = adj.unit.app (G.obj Y) ≫ (G.map (adj.counit.app Y) ≫ β.app Y) :=
+      assoc _ _ _
     have step4 : adj.unit.app (G.obj Y) ≫ (G.map (adj.counit.app Y) ≫ β.app Y)
         = adj.unit.app (G.obj Y)
             ≫ (β.app (F.obj (G.obj Y)) ≫ H.map (adj.counit.app Y)) :=
@@ -115,8 +115,8 @@ def adjToLan (adj : Adjunction F G) :
     have step5 : adj.unit.app (G.obj Y)
             ≫ (β.app (F.obj (G.obj Y)) ≫ H.map (adj.counit.app Y))
         = (adj.unit.app (G.obj Y) ≫ β.app (F.obj (G.obj Y)))
-            ≫ H.map (adj.counit.app Y) := by
-      rw [← assoc]
+            ≫ H.map (adj.counit.app Y) :=
+      (assoc _ _ _).symm
     have step6 : (adj.unit.app (G.obj Y) ≫ β.app (F.obj (G.obj Y)))
             ≫ H.map (adj.counit.app Y)
         = α.app (G.obj Y) ≫ H.map (adj.counit.app Y) :=
@@ -179,8 +179,8 @@ def adjToRan (adj : Adjunction F G) :
         = β.app X ≫ (F.map (adj.unit.app X) ≫ adj.counit.app (F.obj X)) :=
       congrArg (β.app X ≫ ·) (adj.triangle_left X).symm
     have step3 : β.app X ≫ (F.map (adj.unit.app X) ≫ adj.counit.app (F.obj X))
-        = (β.app X ≫ F.map (adj.unit.app X)) ≫ adj.counit.app (F.obj X) := by
-      rw [← assoc]
+        = (β.app X ≫ F.map (adj.unit.app X)) ≫ adj.counit.app (F.obj X) :=
+      (assoc _ _ _).symm
     have step4 : (β.app X ≫ F.map (adj.unit.app X)) ≫ adj.counit.app (F.obj X)
         = (H.map (adj.unit.app X) ≫ β.app (G.obj (F.obj X)))
             ≫ adj.counit.app (F.obj X) :=
@@ -188,8 +188,8 @@ def adjToRan (adj : Adjunction F G) :
     have step5 : (H.map (adj.unit.app X) ≫ β.app (G.obj (F.obj X)))
             ≫ adj.counit.app (F.obj X)
         = H.map (adj.unit.app X)
-            ≫ (β.app (G.obj (F.obj X)) ≫ adj.counit.app (F.obj X)) := by
-      rw [assoc]
+            ≫ (β.app (G.obj (F.obj X)) ≫ adj.counit.app (F.obj X)) :=
+      assoc _ _ _
     have step6 : H.map (adj.unit.app X)
             ≫ (β.app (G.obj (F.obj X)) ≫ adj.counit.app (F.obj X))
         = H.map (adj.unit.app X) ≫ α.app (F.obj X) :=

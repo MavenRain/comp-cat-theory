@@ -44,7 +44,7 @@ universe u v u₂ v₂
 
 namespace CompCatTheory
 
-open Category Functor NatTrans
+open Category _root_.CompCatTheory.Functor NatTrans
 
 -- ==========================================================
 -- Cowedges (wedge form: data + universal property)
@@ -112,6 +112,12 @@ private def twHomToId (c' : C) {c : C} (h : Hom c c') :
     show h ≫ 𝟙 c' ≫ 𝟙 c' = h
     rw [comp_id, comp_id]
 
+-- Lean 4.33 (`backward.isDefEq.respectTransparency.types`, default-on) no longer
+-- reduces the product/opposite object projections `(Op.mk c', c).fst` to `Op.mk c'`
+-- under `implicit` transparency, so the associativity rewrites below leave the goal
+-- type-incorrect at that transparency level.  Restore the pre-4.33 behaviour for this
+-- one dinaturality chase; the proof itself is unchanged.
+set_option backward.isDefEq.respectTransparency.types false in
 /-- A cocone on the twisted arrow diagram restricts to a cowedge by
     reading off legs at identity-arrow Tw objects.  Dinaturality follows
     from cocone naturality at `twHomFromId` and `twHomToId`, with both

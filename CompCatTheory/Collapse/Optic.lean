@@ -43,7 +43,7 @@ universe u v
 
 namespace CompCatTheory
 
-open Category Functor MonoidalCategory
+open Category _root_.CompCatTheory.Functor MonoidalCategory
 
 /-- An optic in a monoidal category C from (X, S) to (Y, R).
 

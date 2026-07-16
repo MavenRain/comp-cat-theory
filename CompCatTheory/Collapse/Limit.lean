@@ -21,7 +21,7 @@ universe u₁ v₁ u₂ v₂
 
 namespace CompCatTheory
 
-open Category Functor NatTrans
+open Category _root_.CompCatTheory.Functor NatTrans
 
 -- ==========================================================
 -- Cones and Limits (derived vocabulary)
@@ -103,8 +103,8 @@ def ranToLimitCone (R : RightKanExtension (terminalFunctor J) F) :
       -- (terminalFunctor J ⋙ R.functor).map f is defeq to R.functor.map (𝟙 .star)
       change R.functor.map (𝟙 TermCat.star) ≫ R.counit.app j'
         = R.counit.app j ≫ F.map f at nat
-      rw [R.functor.map_id, id_comp] at nat
-      exact nat.symm
+      rw [R.functor.map_id] at nat
+      exact nat.symm.trans (id_comp _)
   }
   isLimit := {
     lift := fun s =>
@@ -140,8 +140,8 @@ private def natTransToCone {G : TermCat ⥤ C}
     have nat := α.naturality f
     change G.map (𝟙 TermCat.star) ≫ α.app j'
       = α.app j ≫ F.map f at nat
-    rw [G.map_id, id_comp] at nat
-    exact nat.symm
+    rw [G.map_id] at nat
+    exact nat.symm.trans (id_comp _)
 
 /-! ### Direction 2: Limit → Ran -/
 
@@ -167,7 +167,8 @@ def limitConeToRan (L : LimitCone F) :
     naturality := fun {X Y} f => by
       cases X; cases Y
       dsimp only [fromTerminal]
-      rw [map_from_termcat_eq_id G f, id_comp, comp_id]
+      rw [map_from_termcat_eq_id G f]
+      exact (id_comp _).trans (comp_id _).symm
   }
   fac := fun {G} α j => by
     dsimp [whiskerRight, terminalFunctor]
